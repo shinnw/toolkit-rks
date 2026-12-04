@@ -6,10 +6,15 @@ import hashlib
 
 # Fungsi untuk mengecek port
 def menu_cek_port(ports):
+    if not ports:
+        print("Belum ada port untuk dicek.")
+        return
+
     try:
         input_ports = int(input("Port: "))
     except ValueError:
         print("Port harus angka.")
+        return
 
     if 1 <= input_ports <= 65535:
         print(f"Port {input_ports} valid.")
@@ -21,15 +26,13 @@ def menu_cek_port(ports):
 # Fungsi untuk menghitung hash teks
 def menu_hash():
     teks = input("Teks: ")
-    hasil = hashlib.sha256(teks.encode()).hexdigest[:16]
+    hasil = hashlib.sha256(teks.encode()).hexdigest()[:16]
     print("Hash:", hasil)
 
 # Fungsi hash berkas dari Pekan IX
 def hash_berkas(nama):
     with open(nama, "rb") as f:
-        data = f.read()
-
-    return hashlib.sha256(data).hexdigest()[:16]
+        return hashlib.sha256(f.read()).hexdigest()[:16]
 
 # SOAL 1
 # Menu untuk mengecek integritas berkas
@@ -63,10 +66,28 @@ def menu_cek_integritas():
         else:
             print(f"PERINGATAN: {nama_berkas} berubah!")
 
+# SOAL 3
+# Fungsi untuk memuat data dari berkas
+def muat(nama):
+    ports = []
+    try:
+        with open(nama, "r") as f:
+            for baris in f:
+                try:
+                    port = int(baris.strip())
 
+                    if 1 <= port <= 65535:
+                        ports.append(port)
+                    else:
+                        print(f"Data dilewati: {baris.strip()}")
 
+                except ValueError:
+                    print(f"Data dilewati {baris.strip()}")
 
-        
+    except FileNotFoundError:
+        print(f"{nama} tidak ada, mulai dengan data kosong.")
+
+    return ports
 
 def main():
     ports = muat("ports.txt")
@@ -87,11 +108,9 @@ def main():
         elif pilih == "3":
             menu_cek_integritas()
         elif pilih == "0":
-            print("Sampai jumpa")
-            tulis_laporan("laporan.txt", ports)
             break
         else:
-            print(f"Pilihan {pilih} tidak dikenal")
+            print(f"Pilihan tidak ada, pilih 1/2/3/0.")
 
 if __name__ == "__main__":
     main()
